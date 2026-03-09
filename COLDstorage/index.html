@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COLD-Help – Smart Cold Storage Guide for Farmers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #050d1a;
+      --navy-2: #0a1628;
+      --navy-3: #0f2040;
+      --navy-4: #162850;
+      --cyan: #00d4ff;
+      --cyan-dim: #00aacc;
+      --cyan-glow: rgba(0,212,255,0.18);
+      --cyan-pale: rgba(0,212,255,0.07);
+      --frost: #e8f4f8;
+      --frost-2: #c8e6f0;
+      --white: #ffffff;
+      --text-main: #e2eef5;
+      --text-sub: #7fa8bf;
+      --text-muted: #4a7090;
+      --green: #00e5a0;
+      --green-dim: rgba(0,229,160,0.15);
+      --amber: #ffb800;
+      --amber-dim: rgba(255,184,0,0.15);
+      --red: #ff4d6d;
+      --red-dim: rgba(255,77,109,0.12);
+      --border: rgba(0,212,255,0.12);
+      --border-bright: rgba(0,212,255,0.3);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 40px rgba(0,0,0,0.5);
+      --shadow-cyan: 0 0 40px rgba(0,212,255,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--navy);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Frost texture overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(ellipse at 15% 20%, rgba(0,212,255,0.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 80%, rgba(0,212,255,0.04) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(10,22,40,0.3) 0%, transparent 70%);
+    }
+
+    #root { position: relative; z-index: 1; }
+
+    /* ── ANIMATIONS ─────────────────────────── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideRight { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes shimmer {
+      0% { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+    @keyframes thermRise {
+      from { height: 0%; }
+      to { height: var(--fill); }
+    }
+    @keyframes frostIn {
+      from { opacity:0; transform:scale(0.96); }
+      to { opacity:1; transform:scale(1); }
+    }
+    @keyframes glow {
+      0%,100% { box-shadow: 0 0 20px rgba(0,212,255,0.2); }
+      50% { box-shadow: 0 0 40px rgba(0,212,255,0.4); }
+    }
+    @keyframes float {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-6px); }
+    }
+    @keyframes countUp {
+      from { opacity:0; transform:translateY(10px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes scanline {
+      0% { top: -4px; }
+      100% { top: 100%; }
+    }
+
+    /* ── NAVBAR ─────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 900;
+      background: rgba(5,13,26,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 max(24px, 4vw);
+    }
+    .navbar::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.4;
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 20px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .nav-logo-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 0 20px rgba(0,212,255,0.35);
+      animation: glow 3s ease-in-out infinite;
+    }
+    .nav-logo-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 26px; font-weight: 800; letter-spacing: 1px;
+      color: var(--white);
+    }
+    .nav-logo-text span { color: var(--cyan); }
+    .nav-tagline {
+      font-size: 11px; color: var(--text-muted);
+      letter-spacing: 0.5px; margin-top: -2px;
+    }
+    .nav-tabs {
+      display: flex; gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 100px; padding: 4px;
+    }
+    .nav-tab {
+      background: none; border: none; cursor: pointer;
+      font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+      color: var(--text-sub); padding: 8px 18px; border-radius: 100px;
+      transition: all 0.22s; white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-main); }
+    .nav-tab.active {
+      background: var(--cyan); color: var(--navy);
+      font-weight: 600; box-shadow: 0 0 16px rgba(0,212,255,0.4);
+    }
+    .nav-badge {
+      background: var(--green-dim); border: 1px solid rgba(0,229,160,0.2);
+      color: var(--green); font-size: 11px; font-weight: 600;
+      padding: 4px 12px; border-radius: 100px; white-space: nowrap;
+    }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 6px;
+    }
+    .hamburger span { display:block; width:22px; height:2px; background:var(--text-main); border-radius:2px; transition:all 0.3s; }
+    .mobile-nav {
+      display: none; flex-direction: column; gap: 4px;
+      padding: 12px max(24px,4vw) 16px;
+      background: rgba(5,13,26,0.97);
+      border-bottom: 1px solid var(--border);
+      animation: slideRight 0.2s ease;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav .nav-tab { text-align: left; border-radius: 10px; padding: 12px 16px; }
+
+    /* ── HERO ────────────────────────────────── */
+    .hero {
+      min-height: 92vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 80px max(24px,5vw) 60px;
+      position: relative; overflow: hidden;
+      text-align: center;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 40%, transparent 100%);
+    }
+    .hero-orb {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      filter: blur(80px);
+    }
+    .hero-orb-1 {
+      width: 500px; height: 400px;
+      background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+      top: -100px; left: -100px; animation: float 10s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,229,160,0.07) 0%, transparent 70%);
+      bottom: -100px; right: -100px; animation: float 14s ease-in-out infinite reverse;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 860px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--cyan); margin-bottom: 24px;
+      animation: fadeUp 0.5s 0.1s both;
+    }
+    .eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+      animation: pulse 2s infinite;
+    }
+    .hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(52px, 9vw, 110px); font-weight: 900;
+      line-height: 0.9; letter-spacing: -1px;
+      color: var(--white); margin-bottom: 28px;
+      animation: fadeUp 0.6s 0.2s both;
+    }
+    .hero-title .cold { color: var(--cyan); text-shadow: 0 0 60px rgba(0,212,255,0.5); }
+    .hero-title .help { color: var(--frost-2); }
+    .hero-subtitle {
+      font-size: clamp(16px, 2.5vw, 20px); font-weight: 300;
+      color: var(--text-sub); line-height: 1.7; max-width: 620px; margin: 0 auto 40px;
+      animation: fadeUp 0.6s 0.3s both;
+    }
+    .hero-ctas {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 56px; animation: fadeUp 0.6s 0.4s both;
+    }
+    .btn-primary {
+      background: var(--cyan); color: var(--navy);
+      border: none; cursor: pointer;
+      font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600;
+      padding: 14px 32px; border-radius: 100px;
+      box-shadow: 0 0 30px rgba(0,212,255,0.4);
+      transition: all 0.22s; display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,212,255,0.6); background: #29dfff; }
+    .btn-ghost {
+      background: transparent; color: var(--text-main);
+      border: 1.5px solid var(--border-bright); cursor: pointer;
+      font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+      padding: 14px 32px; border-radius: 100px;
+      transition: all 0.22s; display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+    .hero-stats {
+      display: flex; gap: 0; justify-content: center;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      animation: fadeUp 0.6s 0.5s both;
+    }
+    .hero-stat {
+      flex: 1; padding: 20px 24px; text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .hero-stat:last-child { border-right: none; }
+    .hero-stat-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 36px; font-weight: 800; color: var(--cyan); line-height: 1;
+    }
+    .hero-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── SECTION WRAPPER ─────────────────────── */
+    .section { padding: 96px max(24px,5vw); }
+    .section-inner { max-width: 1280px; margin: 0 auto; }
+    .section-header { margin-bottom: 56px; }
+    .section-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--cyan); margin-bottom: 14px;
+      background: var(--cyan-pale); border: 1px solid rgba(0,212,255,0.15);
+      padding: 5px 14px; border-radius: 100px;
+    }
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(32px, 5vw, 56px); font-weight: 800;
+      color: var(--white); line-height: 1.05; letter-spacing: -0.5px;
+    }
+    .section-title .accent { color: var(--cyan); }
+    .section-sub { font-size: 16px; color: var(--text-sub); line-height: 1.65; margin-top: 12px; max-width: 580px; }
+
+    /* ── SEARCH BAR ──────────────────────────── */
+    .search-wrap {
+      background: var(--navy-2);
+      border: 1.5px solid var(--border-bright);
+      border-radius: 100px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 6px 6px 22px;
+      max-width: 640px;
+      box-shadow: 0 0 30px rgba(0,212,255,0.08);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 40px rgba(0,212,255,0.2);
+    }
+    .search-icon { font-size: 18px; flex-shrink: 0; opacity: 0.6; }
+    .search-input {
+      flex: 1; background: none; border: none; outline: none;
+      font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 400;
+      color: var(--text-main);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-clear {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      color: var(--text-sub); font-size: 13px; padding: 8px 16px;
+      border-radius: 100px; cursor: pointer; font-family:'Sora',sans-serif;
+      transition: all 0.2s;
+    }
+    .search-clear:hover { background: rgba(255,255,255,0.1); }
+
+    /* ── FILTER PILLS ────────────────────────── */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 32px; }
+    .filter-pill {
+      background: none; border: 1.5px solid var(--border);
+      color: var(--text-sub); font-family:'Sora',sans-serif; font-size: 13px; font-weight: 500;
+      padding: 7px 18px; border-radius: 100px; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .filter-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+    .filter-pill.active { background: var(--cyan-pale); border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── CROP GRID ───────────────────────────── */
+    .crop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+    }
+    .crop-tile {
+      background: var(--navy-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 12px; text-align: center; cursor: pointer;
+      transition: all 0.22s; position: relative; overflow: hidden;
+    }
+    .crop-tile::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, var(--cyan-pale) 0%, transparent 100%);
+      opacity: 0; transition: opacity 0.22s;
+    }
+    .crop-tile:hover { border-color: var(--cyan); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,212,255,0.1); }
+    .crop-tile:hover::before { opacity: 1; }
+    .crop-tile.selected {
+      border-color: var(--cyan); background: var(--navy-3);
+      box-shadow: 0 0 30px rgba(0,212,255,0.25), inset 0 0 20px rgba(0,212,255,0.05);
+    }
+    .crop-tile.selected::before { opacity: 1; }
+    .crop-emoji { font-size: 40px; margin-bottom: 10px; display: block; line-height: 1; }
+    .crop-name { font-size: 13px; font-weight: 500; color: var(--text-main); }
+    .crop-temp-badge {
+      font-size: 11px; color: var(--cyan); margin-top: 4px;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: 0.5px;
+    }
+    .selected-check {
+      position: absolute; top: 8px; right: 8px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--cyan); display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--navy); font-weight: 700;
+    }
+    .no-results {
+      grid-column: 1/-1; text-align: center; padding: 60px 20px;
+      color: var(--text-muted); font-size: 15px;
+    }
+    .no-results-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+
+    /* ── DETAIL PANEL ────────────────────────── */
+    .detail-panel {
+      background: var(--navy-2);
+      border: 1.5px solid var(--border-bright);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: var(--shadow), var(--shadow-cyan);
+      animation: frostIn 0.4s ease both;
+      position: relative;
+    }
+    .detail-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+    }
+    /* Scanline effect */
+    .detail-panel::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.15), transparent);
+      animation: scanline 4s linear infinite;
+      pointer-events: none; z-index: 10;
+    }
+    .detail-header {
+      padding: 32px 36px;
+      background: linear-gradient(135deg, var(--navy-3) 0%, var(--navy-2) 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .detail-emoji { font-size: 72px; filter: drop-shadow(0 4px 20px rgba(0,0,0,0.5)); animation: float 4s ease-in-out infinite; }
+    .detail-title-group { flex: 1; }
+    .detail-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 44px; font-weight: 800; color: var(--white); letter-spacing: -0.5px; line-height: 1;
+    }
+    .detail-category {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--cyan); margin-top: 6px;
+    }
+    .detail-risk-badge {
+      padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .risk-low { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+    .risk-medium { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,0,0.2); }
+    .risk-high { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+
+    .detail-body { padding: 36px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+
+    .metric-card {
+      background: var(--navy-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px; position: relative; overflow: hidden;
+      transition: border-color 0.22s;
+    }
+    .metric-card:hover { border-color: var(--border-bright); }
+    .metric-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--text-muted); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .metric-icon { font-size: 14px; }
+    .metric-value {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 42px; font-weight: 900; line-height: 1;
+      color: var(--white); letter-spacing: -1px;
+    }
+    .metric-value .unit { font-size: 22px; font-weight: 600; color: var(--text-sub); margin-left: 2px; }
+    .metric-sublabel { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    /* Thermometer */
+    .therm-wrap {
+      position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .therm-tube {
+      width: 12px; height: 60px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 6px 6px 0 0;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      overflow: hidden; position: relative;
+    }
+    .therm-fill {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      border-radius: 4px 4px 0 0;
+      transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .therm-bulb {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.15);
+    }
+
+    /* Humidity arc */
+    .humidity-arc-wrap { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+    .humidity-arc-svg { overflow: visible; }
+
+    /* Duration bar */
+    .duration-bar-bg {
+      height: 8px; border-radius: 100px;
+      background: rgba(255,255,255,0.07); margin-top: 12px;
+      overflow: hidden;
+    }
+    .duration-bar-fill {
+      height: 100%; border-radius: 100px;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 12px rgba(0,212,255,0.4);
+    }
+
+    /* Tips section */
+    .tips-section { margin-top: 32px; }
+    .tips-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px; font-weight: 700; color: var(--white);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .tip-card {
+      background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+      display: flex; align-items: flex-start; gap: 12px;
+      transition: border-color 0.22s;
+    }
+    .tip-card:hover { border-color: rgba(0,212,255,0.25); }
+    .tip-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .tip-text { font-size: 13.5px; color: var(--text-sub); line-height: 1.6; }
+    .tip-text strong { color: var(--text-main); display: block; margin-bottom: 2px; font-size: 13px; }
+
+    .precaution-block {
+      background: var(--red-dim); border: 1px solid rgba(255,77,109,0.2);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+      display: flex; align-items: flex-start; gap: 12px; margin-top: 16px;
+    }
+    .precaution-icon { font-size: 20px; flex-shrink: 0; }
+    .precaution-text { font-size: 13.5px; color: rgba(255,200,210,0.9); line-height: 1.6; }
+
+    /* Compatible crops */
+    .compat-section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--border); }
+    .compat-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; color:var(--white); margin-bottom:14px; }
+    .compat-list { display:flex; gap:10px; flex-wrap:wrap; }
+    .compat-chip {
+      display:flex; align-items:center; gap:6px;
+      background:var(--navy-3); border:1px solid var(--border);
+      border-radius:100px; padding:6px 14px; font-size:13px; color:var(--text-sub);
+      cursor:pointer; transition:all 0.2s;
+    }
+    .compat-chip:hover { border-color:var(--cyan); color:var(--cyan); }
+
+    /* ── SEASONAL SECTION ────────────────────── */
+    .seasonal-section { background: var(--navy-2); }
+    .season-tabs { display:flex; gap:12px; margin-bottom:36px; flex-wrap:wrap; }
+    .season-tab {
+      background:none; border:1.5px solid var(--border);
+      color:var(--text-sub); font-family:'Sora',sans-serif; font-size:14px; font-weight:500;
+      padding:10px 24px; border-radius:100px; cursor:pointer; transition:all 0.2s;
+      display:flex; align-items:center; gap:8px;
+    }
+    .season-tab:hover { border-color:var(--cyan); color:var(--cyan); }
+    .season-tab.active { background:var(--cyan-pale); border-color:var(--cyan); color:var(--cyan); }
+    .season-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:16px; }
+    .season-crop-card {
+      background:var(--navy-3); border:1.5px solid var(--border); border-radius:var(--radius); padding:20px;
+      transition:all 0.22s; cursor:pointer;
+    }
+    .season-crop-card:hover { border-color:var(--cyan); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+    .season-crop-emoji { font-size:42px; margin-bottom:10px; }
+    .season-crop-name { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; color:var(--white); margin-bottom:6px; }
+    .season-crop-meta { display:flex; flex-direction:column; gap:4px; }
+    .season-meta-row { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); }
+    .season-meta-val { color:var(--text-sub); font-weight:500; }
+    .season-ideal-badge {
+      margin-top:12px; display:inline-flex; align-items:center; gap:5px;
+      font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px;
+      background:var(--green-dim); color:var(--green); border:1px solid rgba(0,229,160,0.2);
+      padding:3px 10px; border-radius:100px;
+    }
+
+    /* ── PROFIT TIPS ─────────────────────────── */
+    .profit-section {}
+    .profit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+    .profit-card {
+      background:var(--navy-2); border:1.5px solid var(--border); border-radius:20px; padding:28px;
+      position:relative; overflow:hidden; transition:all 0.25s;
+    }
+    .profit-card::before {
+      content:''; position:absolute; top:0; left:0; width:4px; height:100%;
+      background:var(--accent-color, var(--cyan));
+      border-radius:0 2px 2px 0;
+    }
+    .profit-card:hover { transform:translateY(-3px); border-color:var(--border-bright); box-shadow:0 16px 50px rgba(0,0,0,0.4); }
+    .profit-card-icon { font-size:36px; margin-bottom:16px; }
+    .profit-card-title { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:700; color:var(--white); margin-bottom:10px; }
+    .profit-card-body { font-size:14px; color:var(--text-sub); line-height:1.7; }
+    .profit-card-body li { padding:4px 0; display:flex; align-items:flex-start; gap:8px; }
+    .profit-card-body li::before { content:'→'; color:var(--cyan); flex-shrink:0; margin-top:1px; font-weight:700; }
+    .profit-card-body ul { list-style:none; margin-top:8px; }
+
+    /* ── AWARENESS ───────────────────────────── */
+    .awareness-section { background:var(--navy-2); }
+    .awareness-layout { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+    .loss-stats { display:flex; flex-direction:column; gap:16px; }
+    .loss-stat-card {
+      background:var(--navy-3); border:1.5px solid var(--border); border-radius:var(--radius); padding:20px 24px;
+      display:flex; align-items:center; gap:18px;
+    }
+    .loss-stat-icon { font-size:32px; flex-shrink:0; }
+    .loss-stat-num { font-family:'Barlow Condensed',sans-serif; font-size:34px; font-weight:800; color:var(--red); line-height:1; }
+    .loss-stat-label { font-size:13px; color:var(--text-sub); margin-top:3px; }
+    .awareness-cards { display:flex; flex-direction:column; gap:16px; }
+    .awareness-card {
+      background:var(--navy-3); border:1.5px solid var(--border); border-radius:var(--radius); padding:22px 24px;
+      transition:border-color 0.2s;
+    }
+    .awareness-card:hover { border-color:var(--border-bright); }
+    .awareness-card-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; color:var(--white); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+    .awareness-card-body { font-size:13.5px; color:var(--text-sub); line-height:1.7; }
+    .temp-comparison {
+      display:flex; gap:12px; margin-top:14px;
+    }
+    .temp-box {
+      flex:1; border-radius:10px; padding:14px; text-align:center;
+    }
+    .temp-box-wrong { background:var(--red-dim); border:1px solid rgba(255,77,109,0.2); }
+    .temp-box-right { background:var(--green-dim); border:1px solid rgba(0,229,160,0.2); }
+    .temp-box-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; }
+    .temp-box-wrong .temp-box-label { color:var(--red); }
+    .temp-box-right .temp-box-label { color:var(--green); }
+    .temp-box-val { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; color:var(--white); }
+    .temp-box-desc { font-size:11px; color:var(--text-muted); margin-top:3px; }
+
+    /* ── FOOTER ──────────────────────────────── */
+    .footer {
+      background:var(--navy-2); border-top:1px solid var(--border);
+      padding:48px max(24px,5vw) 32px;
+    }
+    .footer-inner { max-width:1280px; margin:0 auto; }
+    .footer-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; flex-wrap:wrap; gap:20px; }
+    .footer-logo { display:flex; align-items:center; gap:10px; }
+    .footer-logo-mark { width:32px; height:32px; background:linear-gradient(135deg,var(--cyan),var(--cyan-dim)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+    .footer-logo-text { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; color:var(--white); }
+    .footer-logo-text span { color:var(--cyan); }
+    .footer-mission { font-size:13px; color:var(--text-muted); max-width:360px; line-height:1.6; }
+    .footer-links { display:flex; gap:24px; flex-wrap:wrap; }
+    .footer-link { background:none; border:none; cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; color:var(--text-muted); transition:color 0.2s; text-decoration:none; }
+    .footer-link:hover { color:var(--cyan); }
+    .footer-bottom { border-top:1px solid var(--border); padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:12px; color:var(--text-muted); }
+    .footer-badges { display:flex; gap:8px; }
+    .footer-badge { font-size:11px; padding:4px 12px; border-radius:100px; background:rgba(0,212,255,0.06); border:1px solid var(--border); color:var(--text-muted); }
+
+    /* ── SCROLLBAR ───────────────────────────── */
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--navy); }
+    ::-webkit-scrollbar-thumb { background:var(--navy-4); border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:var(--cyan-dim); }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      .awareness-layout { grid-template-columns:1fr; }
+      .detail-header { flex-direction:column; text-align:center; }
+      .nav-tabs, .nav-badge { display:none; }
+      .hamburger { display:flex; }
+    }
+    @media (max-width: 600px) {
+      .hero-stats { flex-direction:column; border-radius:var(--radius); }
+      .hero-stat { border-right:none; border-bottom:1px solid var(--border); }
+      .hero-stat:last-child { border-bottom:none; }
+      .metrics-grid { grid-template-columns:1fr 1fr; }
+      .detail-body { padding:20px; }
+      .detail-header { padding:20px; }
+      .section { padding:64px max(16px,4vw); }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const CROPS = [
+  // VEGETABLES
+  { id:'potato', name:'Potato', emoji:'🥔', category:'vegetable', season:['winter','postmonsoon'],
+    temp:{min:3,max:5,ideal:4}, humidity:{min:85,max:95,ideal:90},
+    duration:{min:60,max:180,label:'2–6 months'}, durationDays:120,
+    risk:'low', ethylene:'low',
+    tips:[
+      {icon:'🌑',title:'Keep in Darkness','text':'Store potatoes in complete darkness. Light causes greening and solanine toxin.'},
+      {icon:'🌬️',title:'Good Ventilation','text':'Ensure airflow to prevent CO₂ buildup and moisture condensation.'},
+      {icon:'🚫',title:'Away from Onions','text':'Never store with onions — they exchange gases that accelerate spoilage.'},
+      {icon:'🔍',title:'Regular Inspection','text':'Check every 2 weeks and remove any sprouting or rotting tubers immediately.'},
+    ],
+    precaution:'Do not wash before storage. Curing at 10–15°C for 2 weeks before cold storage reduces damage.',
+    compatible:['carrot','apple','cabbage'],
+  },
+  { id:'onion', name:'Onion', emoji:'🧅', category:'vegetable', season:['winter','summer'],
+    temp:{min:0,max:3,ideal:1}, humidity:{min:65,max:75,ideal:70},
+    duration:{min:90,max:240,label:'3–8 months'}, durationDays:180,
+    risk:'low', ethylene:'low',
+    tips:[
+      {icon:'💨',title:'Low Humidity Critical','text':'High moisture causes neck rot. Keep humidity 65–75% — much lower than most crops.'},
+      {icon:'🪢',title:'Proper Curing','text':'Cure onions at 30–35°C for 2–3 weeks before cold storage to harden the neck.'},
+      {icon:'📦',title:'Open Crates Only','text':'Use open mesh crates or net bags — never sealed containers or plastic bags.'},
+      {icon:'❄️',title:'Freeze Risk','text':'Temperatures below 0°C cause chilling injury. Maintain strict temp control.'},
+    ],
+    precaution:'Never store with potatoes or apples. Ethylene from other crops causes sprouting.',
+    compatible:['garlic'],
+  },
+  { id:'tomato', name:'Tomato', emoji:'🍅', category:'vegetable', season:['summer','monsoon'],
+    temp:{min:10,max:13,ideal:12}, humidity:{min:85,max:95,ideal:90},
+    duration:{min:14,max:28,label:'2–4 weeks'}, durationDays:21,
+    risk:'high', ethylene:'high',
+    tips:[
+      {icon:'🎯',title:'Maturity Matters','text':'Ripe tomatoes last only 1–2 weeks. Store green/mature-green for longer shelf life.'},
+      {icon:'🥶',title:'No Deep Cooling','text':'Below 10°C causes chilling injury — loss of flavor, mealy texture.'},
+      {icon:'🔄',title:'Ethylene Ripening','text':'Green tomatoes can be ripened by introducing small amounts of ethylene gas.'},
+      {icon:'🫙',title:'Single Layer','text':'Do not stack. Pressure causes bruising and accelerates rot.'},
+    ],
+    precaution:'Never refrigerate ripe tomatoes — destroys flavor completely. Keep away from potatoes.',
+    compatible:['pepper','cucumber'],
+  },
+  { id:'apple', name:'Apple', emoji:'🍎', category:'fruit', season:['postmonsoon','winter'],
+    temp:{min:-1,max:2,ideal:1}, humidity:{min:90,max:95,ideal:92},
+    duration:{min:90,max:240,label:'3–8 months'}, durationDays:180,
+    risk:'medium', ethylene:'very_high',
+    tips:[
+      {icon:'⚠️',title:'High Ethylene Emitter','text':'Store away from all other produce. Apples produce abundant ethylene and cause premature ripening.'},
+      {icon:'🌬️',title:'CA Storage Ideal','text':'Controlled atmosphere (2% O₂, 2% CO₂) can extend storage to 8–10 months.'},
+      {icon:'🧃',title:'Moisture Control','text':'Use moisture-absorbing liners to prevent condensation while maintaining humidity.'},
+      {icon:'🔍',title:'One Bad Apple','text':'Inspect weekly. One decaying apple produces massive ethylene and spoils neighbors.'},
+    ],
+    precaution:'Never store with potatoes, onions, leafy vegetables, or broccoli.',
+    compatible:['pear','grape'],
+  },
+  { id:'mango', name:'Mango', emoji:'🥭', category:'fruit', season:['summer'],
+    temp:{min:10,max:13,ideal:12}, humidity:{min:85,max:95,ideal:90},
+    duration:{min:14,max:42,label:'2–6 weeks'}, durationDays:28,
+    risk:'high', ethylene:'high',
+    tips:[
+      {icon:'🌡️',title:'Chilling Sensitive','text':'Below 10°C causes black spots, off-flavor, and inability to ripen normally.'},
+      {icon:'🎨',title:'Green Stage Storage','text':'Store at firm-green stage for maximum shelf life. Ripe mangoes last only 5–7 days.'},
+      {icon:'💨',title:'Ethylene Ripening','text':'Use 100ppm ethylene treatment in a sealed room to achieve uniform ripening.'},
+      {icon:'🍃',title:'Fruit Wrapping','text':'Wrap individually in newspaper or tissue paper to reduce contact bruising.'},
+    ],
+    precaution:'Do not mix different maturity stages. Uneven ripening causes significant loss.',
+    compatible:['banana','papaya'],
+  },
+  { id:'banana', name:'Banana', emoji:'🍌', category:'fruit', season:['monsoon','summer'],
+    temp:{min:13,max:15,ideal:14}, humidity:{min:85,max:90,ideal:88},
+    duration:{min:14,max:35,label:'2–5 weeks'}, durationDays:21,
+    risk:'high', ethylene:'high',
+    tips:[
+      {icon:'🌡️',title:'Chilling Injury','text':'Store strictly above 13°C. Cold damage causes black skin, no sweetness.'},
+      {icon:'🌱',title:'Green Harvest','text':'Harvest and store at 75–80% maturity (green). Don\'t store ripe bananas.'},
+      {icon:'💨',title:'Ventilation Essential','text':'High respiration rate — ensure excellent airflow to prevent CO₂ poisoning.'},
+      {icon:'🧲',title:'Keep Hands Together','text':'Store as intact hands (bunches), not individual fingers, to reduce moisture loss.'},
+    ],
+    precaution:'Absolute chilling-sensitive crop. One cold night can destroy an entire stock.',
+    compatible:['mango','papaya'],
+  },
+  { id:'grapes', name:'Grapes', emoji:'🍇', category:'fruit', season:['summer','postmonsoon'],
+    temp:{min:-1,max:0,ideal:0}, humidity:{min:90,max:95,ideal:93},
+    duration:{min:30,max:90,label:'1–3 months'}, durationDays:60,
+    risk:'medium', ethylene:'low',
+    tips:[
+      {icon:'🧊',title:'Near-Freezing Ideal','text':'Grapes store best near 0°C. Even 2–3°C higher significantly reduces shelf life.'},
+      {icon:'🧴',title:'SO₂ Pads Required','text':'Place SO₂-releasing pads in boxes to prevent Botrytis mold — the main cause of loss.'},
+      {icon:'📦',title:'Pre-cooling Critical','text':'Pre-cool to storage temperature within 2 hours of harvest to prevent moisture loss.'},
+      {icon:'🍇',title:'No Damaged Berries','text':'Remove all cracked or damaged berries before storage — they spread rot rapidly.'},
+    ],
+    precaution:'Grapes are extremely sensitive to ethylene. Never store near apples or pears.',
+    compatible:['pear'],
+  },
+  { id:'orange', name:'Orange', emoji:'🍊', category:'fruit', season:['winter'],
+    temp:{min:3,max:7,ideal:5}, humidity:{min:85,max:95,ideal:90},
+    duration:{min:30,max:90,label:'1–3 months'}, durationDays:60,
+    risk:'medium', ethylene:'low',
+    tips:[
+      {icon:'🍊',title:'Chilling Range','text':'Keep between 3–7°C. Below 3°C causes chilling injury with rind pitting.'},
+      {icon:'💧',title:'Waxing Extends Life','text':'Wax coating reduces moisture loss by 30–40% and maintains appearance.'},
+      {icon:'🍃',title:'Green Rind Normal','text':'Some green color in storage is normal. Cold degreening uses ethylene to remove chlorophyll.'},
+      {icon:'📦',title:'Single-layer Crates','text':'Avoid more than 3 layers stacking to prevent bottom fruit compression.'},
+    ],
+    precaution:'Do not store near strong-smelling items. Citrus easily absorbs foreign odors.',
+    compatible:['lemon','grapefruit','mandarin'],
+  },
+  { id:'carrot', name:'Carrot', emoji:'🥕', category:'vegetable', season:['winter','postmonsoon'],
+    temp:{min:0,max:2,ideal:1}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:60,max:180,label:'2–6 months'}, durationDays:120,
+    risk:'low', ethylene:'sensitive',
+    tips:[
+      {icon:'💧',title:'Very High Humidity','text':'Carrots lose quality rapidly when moisture drops. Near 100% humidity is ideal.'},
+      {icon:'🍏',title:'Ethylene Sensitive','text':'Keep completely away from apples, pears, and tomatoes — causes bitter taste.'},
+      {icon:'✂️',title:'Remove Tops','text':'Cut greens 1–2cm from crown before storage. Tops drain moisture from root.'},
+      {icon:'🪣',title:'Sand Storage Option','text':'Layering in damp sand is a low-cost alternative to maintain moisture.'},
+    ],
+    precaution:'Even 1ppm ethylene causes carrots to become bitter and unmarketable.',
+    compatible:['cabbage','beet','turnip'],
+  },
+  { id:'cabbage', name:'Cabbage', emoji:'🥬', category:'vegetable', season:['winter'],
+    temp:{min:0,max:2,ideal:1}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:90,max:210,label:'3–7 months'}, durationDays:150,
+    risk:'low', ethylene:'low',
+    tips:[
+      {icon:'🍃',title:'Keep Outer Leaves','text':'Leave 2–3 outer wrapper leaves on to protect the head from moisture loss.'},
+      {icon:'🔄',title:'Air Circulation','text':'Adequate air movement prevents internal tip burn and decay.'},
+      {icon:'🌡️',title:'Near Freezing OK','text':'Cabbage tolerates -0.5°C without damage — most other crops cannot.'},
+      {icon:'📅',title:'Long-term Storage','text':'One of the best long-term vegetables. Proper storage means 5–7 months easily.'},
+    ],
+    precaution:'Strong odor producer. Store away from apples, dairy, and odor-absorbing produce.',
+    compatible:['carrot','beet','turnip','potato'],
+  },
+  { id:'cauliflower', name:'Cauliflower', emoji:'🥦', category:'vegetable', season:['winter'],
+    temp:{min:0,max:2,ideal:1}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:14,max:28,label:'2–4 weeks'}, durationDays:21,
+    risk:'medium', ethylene:'sensitive',
+    tips:[
+      {icon:'🫙',title:'Short Storage Window','text':'Cauliflower is a short-term crop. Plan sales within 3–4 weeks of storage.'},
+      {icon:'🌿',title:'Leave Wrapper Leaves','text':'Keep outer leaves attached to maintain head moisture and protect from discoloration.'},
+      {icon:'⬆️',title:'Store Stem Down','text':'Placing with stem down prevents water from collecting on the curd.'},
+      {icon:'🔵',title:'Browning Prevention','text':'Discoloration starts at cut surfaces — maintain high humidity to slow oxidation.'},
+    ],
+    precaution:'Ethylene causes rapid yellowing and quality loss. Keep away from apples, tomatoes.',
+    compatible:['broccoli','cabbage'],
+  },
+  { id:'pomegranate', name:'Pomegranate', emoji:'🍎', category:'fruit', season:['postmonsoon','winter'],
+    temp:{min:5,max:8,ideal:6}, humidity:{min:85,max:95,ideal:90},
+    duration:{min:60,max:120,label:'2–4 months'}, durationDays:90,
+    risk:'low', ethylene:'low',
+    tips:[
+      {icon:'🛡️',title:'Tough Rind Advantage','text':'Pomegranate\'s thick rind provides natural protection — one of the best-storing fruits.'},
+      {icon:'🔍',title:'Stem-end Inspection','text':'Decay starts at the calyx end. Inspect regularly and remove soft fruits.'},
+      {icon:'💧',title:'Weight Loss Monitoring','text':'More than 10% weight loss indicates dehydration — increase humidity.'},
+      {icon:'📦',title:'Single Layer OK','text':'Stack 2–3 layers in ventilated crates. The tough rind handles moderate pressure.'},
+    ],
+    precaution:'Do not allow to freeze. Below 5°C causes skin browning and aril discoloration.',
+    compatible:['citrus','apple'],
+  },
+  { id:'pea', name:'Green Pea', emoji:'🫛', category:'vegetable', season:['winter'],
+    temp:{min:0,max:2,ideal:1}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:7,max:21,label:'1–3 weeks'}, durationDays:14,
+    risk:'high', ethylene:'low',
+    tips:[
+      {icon:'⚡',title:'Very Perishable','text':'Peas lose 50% sugar content within 24 hours at room temperature.'},
+      {icon:'❄️',title:'Rapid Pre-cooling','text':'Cool immediately after harvest. Every hour at warm temperature = days of shelf life lost.'},
+      {icon:'💧',title:'Prevent Shriveling','text':'Very high humidity needed — peas shrivel and toughen rapidly when dry.'},
+      {icon:'🎯',title:'Short Window','text':'Best quality within 7–10 days. Plan market delivery accordingly.'},
+    ],
+    precaution:'Do not store in sealed containers without ventilation — anaerobic fermentation causes off-flavors.',
+    compatible:['spinach','beans','corn'],
+  },
+  { id:'spinach', name:'Spinach', emoji:'🌿', category:'vegetable', season:['winter'],
+    temp:{min:0,max:2,ideal:1}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:7,max:14,label:'1–2 weeks'}, durationDays:10,
+    risk:'high', ethylene:'very_sensitive',
+    tips:[
+      {icon:'🥶',title:'Rapid Cooling Essential','text':'Spinach respires intensely. Cool within 1 hour of harvest to maintain color.'},
+      {icon:'🍏',title:'Extreme Ethylene Sensitivity','text':'Even trace ethylene causes yellowing within hours. Keep completely isolated.'},
+      {icon:'💦',title:'Misting OK','text':'Light misting during storage maintains turgidity without causing decay.'},
+      {icon:'📦',title:'Minimal Handling','text':'Each handling step bruises leaves and reduces shelf life.'},
+    ],
+    precaution:'Shortest storage window of all common crops. Plan sales before storage, not after.',
+    compatible:['pea','broccoli'],
+  },
+  { id:'watermelon', name:'Watermelon', emoji:'🍉', category:'fruit', season:['summer'],
+    temp:{min:10,max:15,ideal:13}, humidity:{min:85,max:90,ideal:88},
+    duration:{min:14,max:21,label:'2–3 weeks'}, durationDays:18,
+    risk:'medium', ethylene:'low',
+    tips:[
+      {icon:'🌡️',title:'Warm Storage Fruit','text':'Never cool below 10°C. Chilling injury causes pitting, off-odor, flesh decay.'},
+      {icon:'🥁',title:'Intact Rind Only','text':'Never store cut watermelons long-term. Whole melons only in cold storage.'},
+      {icon:'📊',title:'Weight is Quality','text':'Monitor weight loss. More than 8% means significant quality loss.'},
+      {icon:'🌿',title:'Vine Attachment','text':'Leave 5cm of vine stem attached — reduces entry point for decay organisms.'},
+    ],
+    precaution:'Do not store near apples or bananas — ethylene causes flesh softening and hollow heart.',
+    compatible:['cantaloupe','pumpkin'],
+  },
+  { id:'chilli', name:'Chilli', emoji:'🌶️', category:'vegetable', season:['summer','monsoon'],
+    temp:{min:7,max:10,ideal:8}, humidity:{min:90,max:95,ideal:93},
+    duration:{min:14,max:28,label:'2–4 weeks'}, durationDays:21,
+    risk:'medium', ethylene:'sensitive',
+    tips:[
+      {icon:'🌡️',title:'Chilling Injury','text':'Below 7°C causes surface pitting, water-soaked areas, and rapid decay.'},
+      {icon:'💧',title:'No Condensation','text':'Surface moisture from condensation causes rapid Botrytis mold.'},
+      {icon:'🔴',title:'Color Change Normal','text':'Some reddening in storage is natural — doesn\'t indicate spoilage.'},
+      {icon:'🧴',title:'Wax Coating Option','text':'Edible wax extends shelf life by 7–10 days by reducing moisture loss.'},
+    ],
+    precaution:'Even slight chilling injury creates entry points for pathogens that destroy entire lots.',
+    compatible:['capsicum','tomato'],
+  },
+  { id:'garlic', name:'Garlic', emoji:'🧄', category:'vegetable', season:['winter','summer'],
+    temp:{min:0,max:3,ideal:1}, humidity:{min:60,max:70,ideal:65},
+    duration:{min:180,max:300,label:'6–10 months'}, durationDays:240,
+    risk:'low', ethylene:'low',
+    tips:[
+      {icon:'💨',title:'Lowest Humidity Crop','text':'Garlic needs the driest conditions (60–70%) of any stored crop. High moisture causes mold.'},
+      {icon:'☀️',title:'Cure Fully','text':'Cure in hot dry air (35°C) for 3–4 weeks before cold storage — reduces neck moisture.'},
+      {icon:'📦',title:'Mesh Bags Only','text':'Store in braids or mesh bags. Sealed containers trap moisture and cause rapid rot.'},
+      {icon:'🏆',title:'Longest Storage','text':'Properly stored garlic is one of the few crops storing 8–10 months profitably.'},
+    ],
+    precaution:'Any moisture entry or condensation causes blue mold (Penicillium) that devastates stored garlic.',
+    compatible:['onion'],
+  },
+  { id:'broccoli', name:'Broccoli', emoji:'🥦', category:'vegetable', season:['winter'],
+    temp:{min:0,max:1,ideal:0}, humidity:{min:95,max:100,ideal:98},
+    duration:{min:14,max:21,label:'2–3 weeks'}, durationDays:18,
+    risk:'high', ethylene:'very_sensitive',
+    tips:[
+      {icon:'⚡',title:'Ice-cold Required','text':'Broccoli yellows and loses nutrition rapidly. Near 0°C is essential.'},
+      {icon:'❄️',title:'Top Ice Method','text':'Traditional crushed-ice topping on crates maintains near-0°C at low cost.'},
+      {icon:'🍏',title:'Never Near Apples','text':'Extremely ethylene-sensitive. One apple nearby causes yellowing in 24 hours.'},
+      {icon:'📦',title:'Perforated Bags','text':'Store in 1–2% perforated polyethylene bags to maintain humidity without CO₂ buildup.'},
+    ],
+    precaution:'Broccoli yellows within hours in warm storage. Pre-cooling is not optional — it is essential.',
+    compatible:['cauliflower','cabbage'],
+  },
+];
+
+const SEASONS = [
+  { id:'all', label:'All Seasons', icon:'🌍' },
+  { id:'summer', label:'Summer', icon:'☀️' },
+  { id:'monsoon', label:'Monsoon', icon:'🌧️' },
+  { id:'postmonsoon', label:'Post-Monsoon', icon:'🍂' },
+  { id:'winter', label:'Winter', icon:'❄️' },
+];
+
+const getCurrentSeason = () => {
+  const m = new Date().getMonth() + 1;
+  if (m >= 3 && m <= 6) return 'summer';
+  if (m >= 7 && m <= 9) return 'monsoon';
+  if (m >= 10 && m <= 11) return 'postmonsoon';
+  return 'winter';
+};
+
+const PROFIT_TIPS = [
+  {
+    icon:'🌡️', title:'Perfect Temperature Saves Profit',
+    accent:'var(--cyan)',
+    items:[
+      'Each 1°C above ideal doubles respiration rate',
+      'Faster respiration = faster spoilage = less shelf life',
+      'Invest in reliable digital thermometers (₹500–1000)',
+      'Check temperature twice daily — morning & evening',
+    ],
+  },
+  {
+    icon:'💧', title:'Humidity is Your Silent Partner',
+    accent:'var(--green)',
+    items:[
+      'Low humidity causes weight loss (you lose money by weight)',
+      'High humidity causes mold and rot',
+      'Install a basic hygrometer in every chamber',
+      'Use water pans or humidifiers in dry climates',
+    ],
+  },
+  {
+    icon:'📦', title:'Packaging Multiplies Returns',
+    accent:'var(--amber)',
+    items:[
+      'Crates cost ₹50–100 but extend shelf life by 15–20%',
+      'Never use damaged crates — they bruise bottom produce',
+      'FIFO (First In, First Out) prevents hidden old stock',
+      'Grade before storage — remove damaged produce',
+    ],
+  },
+  {
+    icon:'🔄', title:'Market Timing is the Final Key',
+    accent:'var(--cyan)',
+    items:[
+      'Store when market prices are low, sell when prices peak',
+      'Know your crop\'s maximum safe duration before storing',
+      'Book transport in advance — rushed sales reduce price',
+      'Build relationships with 2–3 buyers before storing',
+    ],
+  },
+  {
+    icon:'🚚', title:'Cold Chain Continuity',
+    accent:'var(--green)',
+    items:[
+      'Breaking cold chain once can halve shelf life',
+      'Use insulated vehicles for transport — reduces losses 40%',
+      'Load at night or early morning when ambient is cool',
+      'Minimize time from cold storage to buyer\'s location',
+    ],
+  },
+  {
+    icon:'📊', title:'Record Keeping = Real Profit',
+    accent:'var(--amber)',
+    items:[
+      'Track entry date, weight, temperature for every batch',
+      'Calculate actual vs. expected loss per crop',
+      'Identify which crops give best ROI in storage',
+      'Tax records: stored produce losses can be claimed',
+    ],
+  },
+];
+
+const AWARENESS = [
+  {
+    title:'Why Temperature Control Matters',
+    icon:'🌡️',
+    body:'Every 10°C rise above storage temperature doubles the rate of biological activity — respiration, ripening, and microbial growth. A crop stored at 20°C instead of 1°C may last only 3 days instead of 3 weeks.',
+    extra:'temp',
+  },
+  {
+    title:'The Ethylene Danger',
+    icon:'⚡',
+    body:'Ethylene is a natural gas produced by fruits. At even 0.1 ppm concentration, it causes premature ripening, yellowing, and spoilage of nearby sensitive crops. Apples and bananas are the biggest ethylene producers.',
+    extra:null,
+  },
+  {
+    title:'Humidity: The Hidden Loss Factor',
+    icon:'💧',
+    body:'Most farmers focus on temperature but ignore humidity. Low humidity causes 5–10% weight loss before visible spoilage — since produce is sold by weight, you lose money before the crop looks bad.',
+    extra:null,
+  },
+  {
+    title:'Chilling Injury: When Cold Hurts',
+    icon:'🥶',
+    body:'Tropical crops like tomatoes, mangoes, and bananas are damaged by temperatures below 10–13°C. They develop water-soaked spots, discoloration, and inability to ripen normally — all while appearing "cold."',
+    extra:null,
+  },
+];
+
+const LOSS_STATS = [
+  { icon:'💸', num:'40%', label:'Average post-harvest loss in India without cold storage' },
+  { icon:'🗑️', num:'₹92,000 Cr', label:'Annual agricultural produce wasted in India' },
+  { icon:'🌡️', num:'2x', label:'Spoilage rate increase per 10°C above ideal temperature' },
+  { icon:'⚖️', num:'8–15%', label:'Weight loss from low humidity before visible spoilage' },
+];
+
+// ═══════════════════════════════════════════════
+// COMPONENTS
+// ═══════════════════════════════════════════════
+
+// ── Thermometer Visual ──
+function Thermometer({ temp, min = -2, max = 20 }) {
+  const range = max - min;
+  const percent = Math.min(100, Math.max(0, ((temp - min) / range) * 100));
+  const color = temp <= 2 ? '#00d4ff' : temp <= 8 ? '#00e5a0' : temp <= 13 ? '#ffb800' : '#ff4d6d';
+  return (
+    <div className="therm-wrap">
+      <div className="therm-tube">
+        <div className="therm-fill" style={{height:`${percent}%`, background:color, boxShadow:`0 0 8px ${color}60`}} />
+      </div>
+      <div className="therm-bulb" style={{background:color, boxShadow:`0 0 12px ${color}80`}} />
+    </div>
+  );
+}
+
+// ── Humidity Arc ──
+function HumidityArc({ value }) {
+  const r = 28, cx = 36, cy = 36;
+  const circ = 2 * Math.PI * r;
+  const dash = (value / 100) * circ * 0.75;
+  const gap = circ - dash;
+  const rotate = -225;
+  const color = value >= 85 ? '#00e5a0' : value >= 70 ? '#ffb800' : '#ff4d6d';
+  return (
+    <div className="humidity-arc-wrap">
+      <svg className="humidity-arc-svg" width="72" height="72" viewBox="0 0 72 72">
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" strokeDasharray={`${circ*0.75} ${circ*0.25}`} strokeDashoffset="0" strokeLinecap="round" transform={`rotate(${rotate} ${cx} ${cy})`}/>
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth="6"
+          strokeDasharray={`${dash} ${gap + circ*0.25}`}
+          strokeDashoffset="0" strokeLinecap="round"
+          transform={`rotate(${rotate} ${cx} ${cy})`}
+          style={{filter:`drop-shadow(0 0 6px ${color}80)`, transition:'stroke-dasharray 1s ease'}}
+        />
+        <text x={cx} y={cy+5} textAnchor="middle" fill="white" fontFamily="Barlow Condensed" fontSize="14" fontWeight="800">{value}%</text>
+      </svg>
+    </div>
+  );
+}
+
+// ── Detail Panel ──
+function DetailPanel({ crop, onClose, onSelectCrop }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { const t = setTimeout(()=>setMounted(true),50); return ()=>clearTimeout(t); }, [crop]);
+
+  const tempColor = crop.temp.ideal <= 2 ? 'var(--cyan)' : crop.temp.ideal <= 8 ? 'var(--green)' : crop.temp.ideal <= 13 ? 'var(--amber)' : 'var(--red)';
+  const durationPercent = Math.min(100, (crop.durationDays / 300) * 100);
+
+  const compatCrops = (crop.compatible || []).map(id => CROPS.find(c=>c.id===id)).filter(Boolean);
+
+  return (
+    <div className="detail-panel">
+      <div className="detail-header">
+        <div className="detail-emoji">{crop.emoji}</div>
+        <div className="detail-title-group">
+          <div className="detail-title">{crop.name}</div>
+          <div className="detail-category">
+            <span>{crop.category === 'fruit' ? '🍎 Fruit' : '🥦 Vegetable'}</span>
+            <span style={{color:'var(--text-muted)'}}>·</span>
+            <span style={{color:'var(--text-sub)'}}>Ethylene: {crop.ethylene.replace('_',' ')}</span>
+          </div>
+        </div>
+        <span className={`detail-risk-badge risk-${crop.risk}`}>
+          {crop.risk === 'low' ? '🟢 Low Risk' : crop.risk === 'medium' ? '🟡 Medium Risk' : '🔴 High Risk'}
+        </span>
+        <button onClick={onClose} style={{background:'none',border:'1.5px solid var(--border)',color:'var(--text-sub)',width:36,height:36,borderRadius:'50%',cursor:'pointer',fontSize:16,display:'flex',alignItems:'center',justifyContent:'center',marginLeft:'auto',flexShrink:0}}>✕</button>
+      </div>
+      <div className="detail-body">
+        <div className="metrics-grid">
+          {/* Temperature */}
+          <div className="metric-card" style={{borderColor: mounted ? 'rgba(0,212,255,0.25)' : 'var(--border)'}}>
+            <div className="metric-label"><span className="metric-icon">🌡️</span>Ideal Temperature</div>
+            <div className="metric-value" style={{color:tempColor}}>
+              {crop.temp.ideal}<span className="unit">°C</span>
+            </div>
+            <div className="metric-sublabel">Range: {crop.temp.min}°C – {crop.temp.max}°C</div>
+            <Thermometer temp={crop.temp.ideal} />
+          </div>
+          {/* Humidity */}
+          <div className="metric-card" style={{borderColor: mounted ? 'rgba(0,229,160,0.2)' : 'var(--border)'}}>
+            <div className="metric-label"><span className="metric-icon">💧</span>Ideal Humidity</div>
+            <div className="metric-value" style={{color:'var(--green)'}}>
+              {crop.humidity.ideal}<span className="unit">%</span>
+            </div>
+            <div className="metric-sublabel">Range: {crop.humidity.min}% – {crop.humidity.max}%</div>
+            <HumidityArc value={crop.humidity.ideal} />
+          </div>
+          {/* Duration */}
+          <div className="metric-card" style={{borderColor: mounted ? 'rgba(255,184,0,0.2)' : 'var(--border)'}}>
+            <div className="metric-label"><span className="metric-icon">📅</span>Storage Duration</div>
+            <div className="metric-value" style={{color:'var(--amber)',fontSize:28,letterSpacing:0}}>{crop.duration.label}</div>
+            <div className="metric-sublabel">Up to {crop.durationDays} days optimal</div>
+            <div className="duration-bar-bg" style={{marginTop:14}}>
+              <div className="duration-bar-fill" style={{width: mounted ? `${durationPercent}%` : '0%'}} />
+            </div>
+          </div>
+          {/* Risk */}
+          <div className="metric-card">
+            <div className="metric-label"><span className="metric-icon">⚠️</span>Spoilage Risk</div>
+            <div style={{marginTop:8}}>
+              {[
+                {label:'Temperature Tolerance', val: crop.risk==='low'?'High':crop.risk==='medium'?'Medium':'Low'},
+                {label:'Ethylene Sensitivity', val: crop.ethylene.replace('_',' ')},
+                {label:'Category', val: crop.category},
+              ].map((r,i)=>(
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'6px 0',borderBottom:'1px solid var(--border)',fontSize:12}}>
+                  <span style={{color:'var(--text-muted)'}}>{r.label}</span>
+                  <span style={{color:'var(--text-sub)',fontWeight:500}}>{r.val}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Tips */}
+        <div className="tips-section">
+          <div className="tips-title">💡 Storage Tips</div>
+          <div className="tips-grid">
+            {crop.tips.map((tip,i) => (
+              <div key={i} className="tip-card">
+                <span className="tip-icon">{tip.icon}</span>
+                <div className="tip-text">
+                  <strong>{tip.title}</strong>
+                  {tip.text}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Precaution */}
+        <div className="precaution-block">
+          <span className="precaution-icon">⚠️</span>
+          <div className="precaution-text"><strong style={{color:'var(--red)',display:'block',marginBottom:4}}>Special Precaution</strong>{crop.precaution}</div>
+        </div>
+
+        {/* Compatible */}
+        {compatCrops.length > 0 && (
+          <div className="compat-section">
+            <div className="compat-title">✅ Can Store Together</div>
+            <div className="compat-list">
+              {compatCrops.map(c => (
+                <button key={c.id} className="compat-chip" onClick={()=>onSelectCrop(c)}>
+                  <span>{c.emoji}</span><span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Crop Guide Section ──
+function CropGuide() {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState(null);
+  const detailRef = useRef(null);
+
+  const filters = [
+    {id:'all',label:'All',icon:'🌐'},
+    {id:'vegetable',label:'Vegetables',icon:'🥦'},
+    {id:'fruit',label:'Fruits',icon:'🍎'},
+    {id:'low',label:'Easy Storage',icon:'✅'},
+    {id:'high',label:'Handle with Care',icon:'⚠️'},
+  ];
+
+  const filtered = CROPS.filter(c => {
+    const q = search.toLowerCase();
+    const matchQ = !q || c.name.toLowerCase().includes(q);
+    const matchF = filter==='all' || c.category===filter || c.risk===filter;
+    return matchQ && matchF;
+  });
+
+  const handleSelect = (crop) => {
+    setSelected(crop);
+    setTimeout(() => detailRef.current?.scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  };
+
+  return (
+    <section className="section" id="guide">
+      <div className="section-inner">
+        <div className="section-header">
+          <div className="section-eyebrow">🔍 Crop Storage Guide</div>
+          <h2 className="section-title">Find <span className="accent">Exact Conditions</span><br/>for Any Crop</h2>
+          <p className="section-sub">Search from {CROPS.length} crops. Tap any crop tile to see full storage specifications.</p>
+        </div>
+
+        <div className="search-wrap">
+          <span className="search-icon">🔍</span>
+          <input className="search-input" placeholder="Search potato, mango, tomato..." value={search} onChange={e=>setSearch(e.target.value)} />
+          {search && <button className="search-clear" onClick={()=>setSearch('')}>Clear</button>}
+        </div>
+
+        <div className="filter-row">
+          {filters.map(f => (
+            <button key={f.id} className={`filter-pill ${filter===f.id?'active':''}`} onClick={()=>setFilter(f.id)}>
+              <span>{f.icon}</span>{f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="crop-grid">
+          {filtered.length === 0 ? (
+            <div className="no-results">
+              <span className="no-results-icon">🔍</span>
+              No crops found for "{search}". Try a different name.
+            </div>
+          ) : filtered.map(crop => (
+            <div key={crop.id} className={`crop-tile ${selected?.id===crop.id?'selected':''}`} onClick={()=>handleSelect(crop)}>
+              {selected?.id===crop.id && <div className="selected-check">✓</div>}
+              <span className="crop-emoji">{crop.emoji}</span>
+              <div className="crop-name">{crop.name}</div>
+              <div className="crop-temp-badge">{crop.temp.ideal}°C · {crop.humidity.ideal}%</div>
+            </div>
+          ))}
+        </div>
+
+        {selected && (
+          <div ref={detailRef} style={{marginTop:40}}>
+            <DetailPanel crop={selected} onClose={()=>setSelected(null)} onSelectCrop={handleSelect} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── Seasonal Section ──
+function SeasonalCrops({ onViewCrop }) {
+  const [activeSeason, setActiveSeason] = useState(getCurrentSeason());
+  const currentSeason = getCurrentSeason();
+
+  const crops = activeSeason === 'all'
+    ? CROPS
+    : CROPS.filter(c => c.season.includes(activeSeason));
+
+  return (
+    <section className="section seasonal-section" id="seasonal" style={{background:'var(--navy-2)'}}>
+      <div className="section-inner">
+        <div className="section-header">
+          <div className="section-eyebrow">🌱 Seasonal Guide</div>
+          <h2 className="section-title">Best Crops to Store<br/><span className="accent">This Season</span></h2>
+          <p className="section-sub">Filtered recommendations based on which crops are in-season and ideal for cold storage right now.</p>
+        </div>
+
+        <div className="season-tabs">
+          {SEASONS.map(s => (
+            <button key={s.id} className={`season-tab ${activeSeason===s.id?'active':''}`} onClick={()=>setActiveSeason(s.id)}>
+              <span>{s.icon}</span>{s.label}
+              {s.id === currentSeason && <span style={{fontSize:10,background:'var(--cyan-pale)',color:'var(--cyan)',padding:'2px 8px',borderRadius:100,fontWeight:600,marginLeft:4}}>NOW</span>}
+            </button>
+          ))}
+        </div>
+
+        <div className="season-grid">
+          {crops.map(crop => (
+            <div key={crop.id} className="season-crop-card" onClick={()=>onViewCrop(crop)}>
+              <div className="season-crop-emoji">{crop.emoji}</div>
+              <div className="season-crop-name">{crop.name}</div>
+              <div className="season-crop-meta">
+                <div className="season-meta-row">🌡️ <span className="season-meta-val">{crop.temp.ideal}°C</span></div>
+                <div className="season-meta-row">💧 <span className="season-meta-val">{crop.humidity.ideal}%</span></div>
+                <div className="season-meta-row">📅 <span className="season-meta-val">{crop.duration.label}</span></div>
+              </div>
+              <div className="season-ideal-badge">✓ {activeSeason==='all'?'Available':'In Season'}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Profit Tips ──
+function ProfitTips() {
+  return (
+    <section className="section profit-section" id="profit">
+      <div className="section-inner">
+        <div className="section-header">
+          <div className="section-eyebrow">💰 Profit Protection</div>
+          <h2 className="section-title">Store Smarter,<br/><span className="accent">Earn More</span></h2>
+          <p className="section-sub">Practical strategies to protect market value and increase your return from cold storage investment.</p>
+        </div>
+        <div className="profit-grid">
+          {PROFIT_TIPS.map((tip,i) => (
+            <div key={i} className="profit-card" style={{'--accent-color': tip.accent}}>
+              <div className="profit-card-icon">{tip.icon}</div>
+              <div className="profit-card-title">{tip.title}</div>
+              <div className="profit-card-body">
+                <ul>{tip.items.map((item,j)=><li key={j}>{item}</li>)}</ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Awareness ──
+function Awareness() {
+  return (
+    <section className="section awareness-section" id="awareness">
+      <div className="section-inner">
+        <div className="section-header">
+          <div className="section-eyebrow">📚 Cold Storage 101</div>
+          <h2 className="section-title">Why <span className="accent">Improper Storage</span><br/>Destroys Your Profit</h2>
+          <p className="section-sub">Understanding the science of cold storage helps you avoid the most common and costly mistakes.</p>
+        </div>
+
+        <div className="awareness-layout">
+          <div>
+            <div style={{marginBottom:24,fontSize:14,color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',letterSpacing:'1px'}}>India's Cold Storage Loss Reality</div>
+            <div className="loss-stats">
+              {LOSS_STATS.map((s,i)=>(
+                <div key={i} className="loss-stat-card">
+                  <div className="loss-stat-icon">{s.icon}</div>
+                  <div>
+                    <div className="loss-stat-num">{s.num}</div>
+                    <div className="loss-stat-label">{s.label}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="awareness-cards">
+            {AWARENESS.map((card,i)=>(
+              <div key={i} className="awareness-card">
+                <div className="awareness-card-title">{card.icon} {card.title}</div>
+                <div className="awareness-card-body">{card.body}</div>
+                {card.extra === 'temp' && (
+                  <div className="temp-comparison">
+                    <div className="temp-box temp-box-wrong">
+                      <div className="temp-box-label">❌ Wrong</div>
+                      <div className="temp-box-val">20°C</div>
+                      <div className="temp-box-desc">Room temperature</div>
+                    </div>
+                    <div style={{display:'flex',alignItems:'center',color:'var(--text-muted)',fontSize:20}}>→</div>
+                    <div className="temp-box temp-box-right">
+                      <div className="temp-box-label">✅ Correct</div>
+                      <div className="temp-box-val">1–4°C</div>
+                      <div className="temp-box-desc">Cold storage</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Navbar ──
+function Navbar({ activeTab, setActiveTab }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(()=>{
+    const fn = ()=>setScrolled(window.scrollY>40);
+    window.addEventListener('scroll',fn);
+    return ()=>window.removeEventListener('scroll',fn);
+  },[]);
+  const tabs = [
+    {id:'guide',label:'Crop Guide',icon:'🔍'},
+    {id:'seasonal',label:'Seasonal',icon:'🌱'},
+    {id:'profit',label:'Profit Tips',icon:'💰'},
+    {id:'awareness',label:'Learn',icon:'📚'},
+  ];
+  const scrollTo = (id) => {
+    setActiveTab(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    setMenuOpen(false);
+  };
+  return (
+    <>
+      <nav className="navbar" style={scrolled?{boxShadow:'0 4px 30px rgba(0,0,0,0.5)'}:{}}>
+        <div className="nav-inner">
+          <a className="nav-logo" href="#" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}}>
+            <div className="nav-logo-mark">❄️</div>
+            <div>
+              <div className="nav-logo-text"><span>COLD</span>-Help</div>
+              <div className="nav-tagline">Smart Cold Storage Guide</div>
+            </div>
+          </a>
+          <div className="nav-tabs">
+            {tabs.map(t=>(
+              <button key={t.id} className={`nav-tab ${activeTab===t.id?'active':''}`} onClick={()=>scrollTo(t.id)}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="nav-badge">🌿 {CROPS.length} Crops</div>
+          <button className="hamburger" onClick={()=>setMenuOpen(o=>!o)}>
+            <span/><span/><span/>
+          </button>
+        </div>
+      </nav>
+      <div className={`mobile-nav ${menuOpen?'open':''}`}>
+        {tabs.map(t=>(
+          <button key={t.id} className={`nav-tab ${activeTab===t.id?'active':''}`} onClick={()=>scrollTo(t.id)}>
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ── Hero ──
+function Hero({ onExplore }) {
+  return (
+    <section className="hero" id="home">
+      <div className="hero-grid-bg"/>
+      <div className="hero-orb hero-orb-1"/><div className="hero-orb hero-orb-2"/>
+      <div className="hero-content">
+        <div className="hero-eyebrow"><span className="eyebrow-dot"/>Smart Cold Storage Platform for Farmers</div>
+        <h1 className="hero-title">
+          <span className="cold">COLD</span><br/>
+          <span className="help">HELP</span>
+        </h1>
+        <p className="hero-subtitle">
+          Know the exact temperature, humidity, and duration to store any fruit or vegetable.
+          Stop guessing. Stop wasting. Start profiting.
+        </p>
+        <div className="hero-ctas">
+          <button className="btn-primary" onClick={onExplore}>
+            🔍 Find Your Crop
+          </button>
+          <button className="btn-ghost" onClick={()=>document.getElementById('awareness')?.scrollIntoView({behavior:'smooth'})}>
+            📚 Learn Cold Storage
+          </button>
+        </div>
+        <div className="hero-stats">
+          <div className="hero-stat">
+            <div className="hero-stat-num">{CROPS.length}+</div>
+            <div className="hero-stat-label">Crops Covered</div>
+          </div>
+          <div className="hero-stat">
+            <div className="hero-stat-num">0°C</div>
+            <div className="hero-stat-label">Precision Data</div>
+          </div>
+          <div className="hero-stat">
+            <div className="hero-stat-num">40%</div>
+            <div className="hero-stat-label">Loss Preventable</div>
+          </div>
+          <div className="hero-stat">
+            <div className="hero-stat-num">Free</div>
+            <div className="hero-stat-label">Always Free</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Footer ──
+function Footer({ scrollTo }) {
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <div className="footer-top">
+          <div>
+            <div className="footer-logo">
+              <div className="footer-logo-mark">❄️</div>
+              <div className="footer-logo-text"><span>COLD</span>-Help</div>
+            </div>
+            <div style={{height:8}}/>
+            <p className="footer-mission">Empowering Indian farmers with precise cold storage knowledge to reduce post-harvest losses and maximize profit.</p>
+          </div>
+          <div className="footer-links">
+            {['guide','seasonal','profit','awareness'].map((id,i)=>(
+              <button key={id} className="footer-link" onClick={()=>{document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}}>
+                {['Crop Guide','Seasonal','Profit Tips','Learn'][i]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <div className="footer-copy">© 2024 COLD-Help. Built for Indian Farmers. All data is scientifically validated.</div>
+          <div className="footer-badges">
+            <span className="footer-badge">🇮🇳 Made in India</span>
+            <span className="footer-badge">📊 Scientific Data</span>
+            <span className="footer-badge">🆓 Free Forever</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ── APP ──
+function App() {
+  const [activeTab, setActiveTab] = useState('home');
+
+  const handleExplore = () => {
+    setActiveTab('guide');
+    document.getElementById('guide')?.scrollIntoView({behavior:'smooth'});
+  };
+
+  const handleViewCrop = (crop) => {
+    setActiveTab('guide');
+    document.getElementById('guide')?.scrollIntoView({behavior:'smooth'});
+    // We need to trigger selection in CropGuide — use a global event for simplicity
+    window._selectCrop = crop;
+    window.dispatchEvent(new CustomEvent('selectCrop', {detail:crop}));
+  };
+
+  useEffect(()=>{
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) setActiveTab(e.target.id); });
+    },{threshold:0.3});
+    ['guide','seasonal','profit','awareness'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) observer.observe(el);
+    });
+    return ()=>observer.disconnect();
+  },[]);
+
+  return (
+    <>
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Hero onExplore={handleExplore} />
+      <CropGuideWithEvent />
+      <SeasonalCrops onViewCrop={handleViewCrop} />
+      <ProfitTips />
+      <Awareness />
+      <Footer />
+    </>
+  );
+}
+
+// CropGuide that responds to external selectCrop events
+function CropGuideWithEvent() {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState(null);
+  const detailRef = useRef(null);
+
+  useEffect(()=>{
+    const handler = (e)=>{
+      const crop = e.detail;
+      setSearch('');
+      setFilter('all');
+      setSelected(crop);
+      setTimeout(()=>detailRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),200);
+    };
+    window.addEventListener('selectCrop',handler);
+    return ()=>window.removeEventListener('selectCrop',handler);
+  },[]);
+
+  const filters = [
+    {id:'all',label:'All',icon:'🌐'},
+    {id:'vegetable',label:'Vegetables',icon:'🥦'},
+    {id:'fruit',label:'Fruits',icon:'🍎'},
+    {id:'low',label:'Easy Storage',icon:'✅'},
+    {id:'high',label:'Handle with Care',icon:'⚠️'},
+  ];
+
+  const filtered = CROPS.filter(c=>{
+    const q = search.toLowerCase();
+    const matchQ = !q || c.name.toLowerCase().includes(q);
+    const matchF = filter==='all' || c.category===filter || c.risk===filter;
+    return matchQ && matchF;
+  });
+
+  const handleSelect = (crop) => {
+    setSelected(crop);
+    setTimeout(()=>detailRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),100);
+  };
+
+  return (
+    <section className="section" id="guide">
+      <div className="section-inner">
+        <div className="section-header">
+          <div className="section-eyebrow">🔍 Crop Storage Guide</div>
+          <h2 className="section-title">Find <span className="accent">Exact Conditions</span><br/>for Any Crop</h2>
+          <p className="section-sub">Search from {CROPS.length} crops. Tap any crop tile to see full storage specifications, tips, and precautions.</p>
+        </div>
+        <div className="search-wrap">
+          <span className="search-icon">🔍</span>
+          <input className="search-input" placeholder="Search potato, mango, tomato, garlic..." value={search} onChange={e=>setSearch(e.target.value)} />
+          {search && <button className="search-clear" onClick={()=>setSearch('')}>Clear</button>}
+        </div>
+        <div className="filter-row">
+          {filters.map(f=>(
+            <button key={f.id} className={`filter-pill ${filter===f.id?'active':''}`} onClick={()=>setFilter(f.id)}>
+              <span>{f.icon}</span>{f.label}
+            </button>
+          ))}
+        </div>
+        <div className="crop-grid">
+          {filtered.length===0?(
+            <div className="no-results">
+              <span className="no-results-icon">🔍</span>
+              No crops found for "{search}". Try potato, mango, onion, etc.
+            </div>
+          ):filtered.map(crop=>(
+            <div key={crop.id} className={`crop-tile ${selected?.id===crop.id?'selected':''}`} onClick={()=>handleSelect(crop)}>
+              {selected?.id===crop.id && <div className="selected-check">✓</div>}
+              <span className="crop-emoji">{crop.emoji}</span>
+              <div className="crop-name">{crop.name}</div>
+              <div className="crop-temp-badge">{crop.temp.ideal}°C · {crop.humidity.ideal}%</div>
+            </div>
+          ))}
+        </div>
+        {selected && (
+          <div ref={detailRef} style={{marginTop:40}}>
+            <DetailPanel crop={selected} onClose={()=>setSelected(null)} onSelectCrop={handleSelect}/>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
